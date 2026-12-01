@@ -24,6 +24,15 @@
       },
       "versions": [
         {
+          "version": "1.5.1",
+          "buildVersion": "13",
+          "date": "2026-12-01T15:53:24Z",
+          "localizedDescription": "配合 Mac AutoSign 1.14.0，在 iPhone 或 iPad 的“活动”和“我的应用”中可以查看应用源 IPA 的下载进度。\n\n- 下载时显示已接收的数据量。总大小已知时，同时显示百分比和进度条。\n- 单个应用的任务会显示下载、校验、签名等当前阶段，避免整段下载都停在 0/1。与 Mac 断开连接时，“活动”会说明当前显示的是上次同步的状态。\n- 仍可连接旧版 Mac，并查看它提供的任务状态。\n\n支持 iOS / iPadOS 17 及更高版本。下载 AutoSignStore.ipa 后可使用 Mac AutoSign 签名安装。",
+          "downloadURL": "https://github.com/tignioj/auto-sign-store/releases/download/v1.5.1/AutoSignStore.ipa",
+          "size": 563600,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.5.0",
           "buildVersion": "12",
           "date": "2026-11-27T15:18:09Z",
