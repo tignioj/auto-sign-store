@@ -30,8 +30,13 @@ struct AppsView: View {
                                     ProgressView()
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("\(job.statusTitle) · \(model.currentDevice?.name ?? L10n.tr("device.current"))").font(.headline)
-                                        Text(L10n.tr("apps.progress", job.items.filter { $0.state.isTerminal }.count, job.items.count))
-                                            .font(.caption).foregroundStyle(.secondary)
+                                        if let item = job.items.first(where: { $0.state == .running }),
+                                           job.items.count == 1 || item.downloadProgress != nil {
+                                            JobItemStatusView(item: item)
+                                        } else {
+                                            Text(L10n.tr("apps.progress", job.items.filter { $0.state.isTerminal }.count, job.items.count))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right").font(.caption)

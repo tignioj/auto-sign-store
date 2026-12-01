@@ -19,6 +19,24 @@ private func status(_ jobs: [RefreshJob], device: String = "phone", latest: Refr
                    selectedDeviceID: device, requestID: requestID, locale: Locale(identifier: "zh-Hans"))
 }
 
+@Test func sourceDownloadProgressDecodesFromCurrentAndOlderMacs() throws {
+    func decode(_ progress: [String: Int64]? = nil) throws -> RefreshItem {
+        var fields: [String: Any] = ["id": "kazumi", "name": "Kazumi", "state": "running", "message": "Downloading"]
+        fields["downloadProgress"] = progress
+        let json = try JSONSerialization.data(withJSONObject: fields)
+        return try StoreJSON.decoder().decode(RefreshItem.self, from: json)
+    }
+
+    #expect(try decode().downloadProgress == nil)
+    let known = try decode(["receivedBytes": 32, "totalBytes": 128])
+    #expect(known.downloadProgress?.fractionCompleted == 0.25)
+    let unknown = try decode(["receivedBytes": 32])
+    #expect(unknown.downloadProgress?.receivedBytes == 32)
+    #expect(unknown.downloadProgress?.fractionCompleted == nil)
+    #expect(StoreDownloadProgress(receivedBytes: 0, totalBytes: 0).fractionCompleted == nil)
+    #expect(StoreDownloadProgress(receivedBytes: 33, totalBytes: 32).fractionCompleted == nil)
+}
+
 @Test func otherDeviceRefreshKeepsCurrentDeviceIdleButMacBusy() throws {
     let ipad = task("ipad-refresh", device: "ipad")
     let phoneHistory = task("phone-history", device: "phone", state: .completed)

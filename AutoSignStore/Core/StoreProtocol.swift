@@ -35,6 +35,17 @@ public struct RefreshItem: Codable, Identifiable, Sendable {
     public var state: RefreshState
     public var message: String
     public var expiration: Date?
+    public var downloadProgress: StoreDownloadProgress?
+}
+
+public struct StoreDownloadProgress: Codable, Sendable {
+    public let receivedBytes: Int64
+    public let totalBytes: Int64?
+
+    var fractionCompleted: Double? {
+        guard let totalBytes, totalBytes > 0, (0...totalBytes).contains(receivedBytes) else { return nil }
+        return Double(receivedBytes) / Double(totalBytes)
+    }
 }
 
 public struct RefreshJob: Codable, Identifiable, Sendable {

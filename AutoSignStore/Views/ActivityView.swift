@@ -26,6 +26,13 @@ struct ActivityView: View {
                             }
                         }
                     }
+                } else if model.isSubmitting && model.activeJob == nil {
+                    StoreCard {
+                        HStack {
+                            ProgressView()
+                            Text(L10n.tr("task.submitting"))
+                        }
+                    }
                 } else if model.jobs.isEmpty {
                     ContentUnavailableView(L10n.tr("activity.empty.title"), systemImage: "clock.arrow.circlepath",
                         description: Text(L10n.tr("activity.empty.detail")))
@@ -44,17 +51,21 @@ struct ActivityView: View {
                                 Text(L10n.tr("count.apps", job.items.count)).font(.caption).foregroundStyle(.secondary)
                             }
                             if !job.state.isTerminal {
-                                ProgressView(value: Double(job.items.filter { $0.state.isTerminal }.count), total: Double(max(1, job.items.count)))
-                                Text(L10n.tr("activity.backgroundHint"))
+                                if job.items.count > 1 {
+                                    ProgressView(value: Double(job.items.filter { $0.state.isTerminal }.count), total: Double(job.items.count))
+                                }
+                                Text(model.isConnected ? L10n.tr("activity.backgroundHint") : L10n.tr("task.offline", job.statusTitle))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             ForEach(job.items) { item in
                                 HStack(alignment: .top, spacing: 11) {
-                                    if item.state == .running { ProgressView().controlSize(.small).frame(width: 20) }
+                                    if item.state == .running, item.downloadProgress?.fractionCompleted != nil {
+                                        Image(systemName: "arrow.down.circle").foregroundStyle(StoreTheme.accent).frame(width: 20)
+                                    } else if item.state == .running { ProgressView().controlSize(.small).frame(width: 20) }
                                     else { Image(systemName: item.state.symbol).foregroundStyle(item.state.color).frame(width: 20) }
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(item.name).font(.subheadline.bold())
-                                        Text(item.message).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                                        JobItemStatusView(item: item).textSelection(.enabled)
                                         if let expiry = item.expiration {
                                             Text(L10n.tr("activity.expiration", L10n.date(expiry)))
                                                 .font(.caption2).foregroundStyle(StoreTheme.accent)
@@ -76,5 +87,18 @@ struct ActivityView: View {
                 .disabled(model.isLoading).accessibilityLabel(L10n.tr("activity.sync"))
         }
         .refreshable { await model.sync() }
+    }
+}
+
+struct JobItemStatusView: View {
+    let item: RefreshItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(item.message).font(.caption).foregroundStyle(.secondary)
+            if item.state == .running, let fraction = item.downloadProgress?.fractionCompleted {
+                ProgressView(value: fraction).progressViewStyle(.linear)
+            }
+        }
     }
 }
