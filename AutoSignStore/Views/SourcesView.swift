@@ -149,7 +149,7 @@ private struct SourceAppsView: View {
                             SourceAppDetailView(model: model, sourceID: source.id, appID: app.id)
                         } label: {
                             HStack(spacing: 12) {
-                                SourceIcon(url: app.iconURL, size: 48)
+                                SourceIcon(app: app, size: 48)
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(app.name).font(.headline)
                                     Text(app.latestVersion.map { "v\($0.displayVersion)" } ?? L10n.tr("sources.noVersion"))
@@ -188,7 +188,7 @@ private struct SourceAppDetailView: View {
             if let source, let app {
                 Section {
                     HStack(spacing: 16) {
-                        SourceIcon(url: app.iconURL, size: 64)
+                        SourceIcon(app: app, size: 64)
                         VStack(alignment: .leading, spacing: 5) {
                             Text(app.name).font(.title3.bold())
                             if let developer = app.developerName { Text(developer).font(.subheadline).foregroundStyle(.secondary) }
@@ -231,12 +231,18 @@ private struct SourceAppDetailView: View {
 }
 
 private struct SourceIcon: View {
-    let url: URL?
+    let app: SourceApp
     let size: CGFloat
     var body: some View {
-        AsyncImage(url: url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }) { image in
-            image.resizable().scaledToFit()
-        } placeholder: { AppGlyph(isStore: false, size: size) }
+        Group {
+            if let data = app.iconPNG, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else {
+                AsyncImage(url: app.iconURL.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }) { image in
+                    image.resizable().scaledToFit()
+                } placeholder: { AppGlyph(isStore: false, size: size) }
+            }
+        }
         .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.23))
         .accessibilityHidden(true)
     }

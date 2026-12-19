@@ -59,7 +59,7 @@ Mac 在签名前为标记为 `AutoSignStoreClient = true` 的 Store 写入 `Info
 
 ## 手机源管理与安装
 
-1. 连接 Mac 后，在手机“应用源”点击 **添加源**，输入 AltStore / SideStore JSON 地址；可快捷填写 Kazumi 或 Store 源。
+1. 连接 Mac 后，在手机“应用源”点击 **添加源**，输入 AltStore / SideStore JSON 地址，也可快捷填写 Kazumi 或 Store 源。若 Mac 已支持 GitHub Releases，可以填写公开仓库地址（如 `https://github.com/jhaizhou-ops/S2Arm`）跟踪最新正式版，或填写具体的 `/releases/tag/版本标签` 地址固定版本。发布页需有 IPA 附件。
 2. 打开源，搜索或浏览应用，查看版本、大小、系统要求和更新说明。在应用详情核对目标设备，点击 **安装到〈设备名称〉**。
 3. 在“活动”查看检查源、下载、配置签名、安装及最终结果。成功后应用进入“我的应用”，以后可直接刷新签名。
 

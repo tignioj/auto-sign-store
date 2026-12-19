@@ -11,6 +11,7 @@ struct SourceApp: Codable, Identifiable, Sendable {
     let developerName: String?
     let localizedDescription: String?
     let iconURL: URL?
+    let iconPNG: Data?
     let versions: [SourceAppVersion]
 
     var id: String { bundleIdentifier }
@@ -18,7 +19,7 @@ struct SourceApp: Codable, Identifiable, Sendable {
     var latestVersion: SourceAppVersion? { versions.first }
 
     private enum CodingKeys: String, CodingKey {
-        case name, bundleIdentifier, developerName, localizedDescription, iconURL, versions
+        case name, bundleIdentifier, developerName, localizedDescription, iconURL, iconPNG, versions
     }
 
     init(from decoder: any Decoder) throws {
@@ -28,6 +29,7 @@ struct SourceApp: Codable, Identifiable, Sendable {
         developerName = try values.decodeIfPresent(String.self, forKey: .developerName)
         localizedDescription = try values.decodeIfPresent(String.self, forKey: .localizedDescription)
         iconURL = try values.decodeIfPresent(URL.self, forKey: .iconURL)
+        iconPNG = try? values.decode(Data.self, forKey: .iconPNG)
         if let releases = try values.decodeIfPresent([SourceAppVersion].self, forKey: .versions) {
             versions = releases
         } else {

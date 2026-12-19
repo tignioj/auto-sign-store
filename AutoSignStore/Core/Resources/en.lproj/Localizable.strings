@@ -134,7 +134,7 @@
 "sources.connectToInstall" = "Connect to your Mac to install.";
 "sources.description" = "About This App";
 "sources.deviceHint" = "Select the correct device. It must be paired, unlocked, and have Developer Mode enabled.";
-"sources.empty.detail" = "Add an AltStore / SideStore source to browse apps and install them with your Mac.";
+"sources.empty.detail" = "Add an AltStore / SideStore source or GitHub repository to browse apps and install them with your Mac.";
 "sources.empty.title" = "No Sources Yet";
 "sources.fileSize" = "Download Size";
 "sources.installDevice" = "Install on Device";
@@ -165,8 +165,8 @@
 "sources.updatedAt" = "Updated %@";
 "sources.upgradeMac" = "Update AutoSign on your Mac to manage sources and install apps from your device.";
 "sources.url" = "Source URL";
-"sources.urlAccessibility" = "Source JSON URL";
-"sources.validationHint" = "Your Mac reads and validates the AltStore / SideStore JSON.";
+"sources.urlAccessibility" = "Source or GitHub URL";
+"sources.validationHint" = "Enter an AltStore / SideStore JSON URL. Macs with GitHub source support also accept repository or release URLs with IPA assets.";
 "state.completed" = "Completed";
 "state.failed" = "Needs Attention";
 "state.queued" = "Queued";

@@ -134,7 +134,7 @@
 "sources.connectToInstall" = "连接 Mac 后可安装。";
 "sources.description" = "应用介绍";
 "sources.deviceHint" = "请核对并选择已配对、已解锁且开启开发者模式的设备。";
-"sources.empty.detail" = "添加 AltStore / SideStore 源，浏览应用并交给 Mac 安装。";
+"sources.empty.detail" = "添加 AltStore / SideStore 源或 GitHub 仓库，浏览应用并交给 Mac 安装。";
 "sources.empty.title" = "还没有应用源";
 "sources.fileSize" = "安装包大小";
 "sources.installDevice" = "安装设备";
@@ -165,8 +165,8 @@
 "sources.updatedAt" = "更新于 %@";
 "sources.upgradeMac" = "请更新 Mac AutoSign，以使用手机源管理和安装功能。";
 "sources.url" = "源地址";
-"sources.urlAccessibility" = "应用源 JSON 地址";
-"sources.validationHint" = "Mac 会读取并验证 AltStore / SideStore 格式的 JSON。";
+"sources.urlAccessibility" = "应用源或 GitHub 地址";
+"sources.validationHint" = "支持 AltStore / SideStore JSON。支持 GitHub 源的 Mac 可读取含 IPA 的仓库或指定版本的发布页。";
 "state.completed" = "已完成";
 "state.failed" = "需要处理";
 "state.queued" = "等待中";

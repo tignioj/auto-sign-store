@@ -187,6 +187,23 @@ extension ClientContractTests {
         #expect(try await api.removeSource("https://source.test/apps.json").count == 1)
     }
 
+    @Test func githubSourcePreservesSubscriptionAndEmbeddedIcon() async throws {
+        let repository = "https://github.com/owner/Demo"
+        MockProtocol.handler = { request in
+            let input = try StoreJSON.decoder().decode(StoreSourceRequest.self, from: requestData(request))
+            #expect(input.url == repository + "/releases/latest")
+            let catalog = """
+            [{"url":"\(repository)","updatedAt":"2026-10-14T12:00:00Z","catalog":{"name":"owner/Demo",
+            "apps":[{"name":"Demo","bundleIdentifier":"com.example.demo","iconPNG":"AQID",
+            "versions":[{"version":"2","downloadURL":"\(repository)/releases/download/v2/Demo.ipa"}]}]}}]
+            """
+            return (200, Data(catalog.utf8))
+        }
+        let sources = try await client().saveSource(repository + "/releases/latest")
+        #expect(sources.first?.id == repository)
+        #expect(sources.first?.catalog.apps.first?.iconPNG == Data([1, 2, 3]))
+    }
+
     @Test func installContractPreservesRequestForRecoveryAndSendsOnlySourceSelection() async throws {
         let input = StoreInstallRequest(requestID: UUID().uuidString, deviceUDID: "phone", sourceURL: "https://source.test/apps.json", bundleIdentifier: "com.example.demo")
         MockProtocol.handler = { request in
