@@ -24,6 +24,15 @@
       },
       "versions": [
         {
+          "version": "1.6.0",
+          "buildVersion": "14",
+          "date": "2026-12-20T01:33:06Z",
+          "localizedDescription": "**Full Changelog**: https://github.com/tignioj/auto-sign-store/compare/v1.5.1...v1.6.0",
+          "downloadURL": "https://github.com/tignioj/auto-sign-store/releases/download/v1.6.0/AutoSignStore.ipa",
+          "size": 575960,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.5.1",
           "buildVersion": "13",
           "date": "2026-12-01T15:53:24Z",
