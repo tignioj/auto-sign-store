@@ -63,6 +63,7 @@ public struct RefreshJob: Codable, Identifiable, Sendable {
 
 public struct StoreUploadedIPA: Codable, Equatable, Sendable {
     public let sha256: String
+    public var increasedMemoryLimit: Bool? = nil
 }
 
 public struct StoreSnapshot: Codable, Sendable {
@@ -121,12 +122,16 @@ public struct StoreInstallRequest: Codable, Equatable, Sendable {
     public let deviceUDID: String
     public let sourceURL: String
     public let bundleIdentifier: String
+    /// Omit to keep the last installed signature's choice. New apps default to off.
+    public let increasedMemoryLimit: Bool?
 
-    public init(requestID: String, deviceUDID: String, sourceURL: String, bundleIdentifier: String) {
+    public init(requestID: String, deviceUDID: String, sourceURL: String, bundleIdentifier: String,
+                increasedMemoryLimit: Bool? = nil) {
         self.requestID = requestID
         self.deviceUDID = deviceUDID
         self.sourceURL = sourceURL
         self.bundleIdentifier = bundleIdentifier
+        self.increasedMemoryLimit = increasedMemoryLimit
     }
 }
 

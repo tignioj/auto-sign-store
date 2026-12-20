@@ -100,6 +100,7 @@ final class StoreModel: ObservableObject {
     var canManageSources: Bool { isConnected && supportsSources && !isLoading && !isManagingSources && !isServerBusy && !isCheckingUpdates }
     var canInstall: Bool { canRefresh && snapshot?.capabilities?.contains("install") == true }
     var supportsIPAInstall: Bool { snapshot?.capabilities?.contains("install-ipa") == true }
+    var supportsMemoryLimit: Bool { snapshot?.capabilities?.contains("increased-memory-limit") == true }
     var ipaInstallTarget: IPAInstallTarget? {
         guard supportsIPAInstall, isConnected, let device = currentDevice, device.isReady else { return nil }
         return IPAInstallTarget(address: savedAddress, deviceUDID: device.id)
@@ -288,21 +289,25 @@ final class StoreModel: ObservableObject {
         catch { sourceError = connectionMessage(error) }
     }
 
-    func install(_ app: SourceApp, from source: SavedAppSource) async {
+    func install(_ app: SourceApp, from source: SavedAppSource, increasedMemoryLimit: Bool? = nil) async {
         guard let client, canInstall, app.latestVersion != nil else { return }
+        guard increasedMemoryLimit == nil || supportsMemoryLimit else { error = L10n.tr("memory.upgradeMac"); return }
         let deviceID = selectedDeviceID
         await submitInstall { id in
             let request = StoreInstallRequest(requestID: id, deviceUDID: deviceID,
-                                              sourceURL: source.id, bundleIdentifier: app.id)
+                                              sourceURL: source.id, bundleIdentifier: app.id,
+                                              increasedMemoryLimit: increasedMemoryLimit)
             return try await client.install(request)
         }
     }
 
-    func installIPA(_ url: URL, on target: IPAInstallTarget) async {
+    func installIPA(_ url: URL, on target: IPAInstallTarget, increasedMemoryLimit: Bool? = nil) async {
         guard let client, ipaInstallTarget == target else { error = L10n.tr("ipa.targetChanged"); return }
         guard canInstallIPA else { error = serverTaskMessage ?? L10n.tr("ipa.tryAgain"); return }
+        guard increasedMemoryLimit == nil || supportsMemoryLimit else { error = L10n.tr("memory.upgradeMac"); return }
         await submitInstall(uploading: url.lastPathComponent) { id in
-            try await client.installIPA(at: url, requestID: id, deviceUDID: target.deviceUDID)
+            try await client.installIPA(at: url, requestID: id, deviceUDID: target.deviceUDID,
+                                        increasedMemoryLimit: increasedMemoryLimit)
         }
     }
 

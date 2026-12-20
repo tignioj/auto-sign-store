@@ -206,3 +206,9 @@
 "updates.title" = "应用更新";
 "updates.toVersion" = "更新至 v%@";
 "updates.update" = "更新";
+"memory.label" = "内存上限";
+"memory.keep" = "沿用上次设置";
+"memory.increase" = "提高内存上限";
+"memory.default" = "系统默认";
+"memory.hint" = "首次安装默认关闭。只有部分机型支持提高上限，续签会保留本次安装的设置。";
+"memory.upgradeMac" = "请更新 Mac 上的 AutoSign 后再更改内存上限。";

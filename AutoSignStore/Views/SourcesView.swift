@@ -178,6 +178,7 @@ private struct SourceAppsView: View {
 
 private struct SourceAppDetailView: View {
     @ObservedObject var model: StoreModel
+    @State private var increasedMemoryLimit: Bool?
     let sourceID: String
     let appID: String
     private var source: SavedAppSource? { model.sources.first { $0.id == sourceID } }
@@ -207,8 +208,12 @@ private struct SourceAppDetailView: View {
                         Text(L10n.tr("apps.selectDevice")).tag("")
                         ForEach(model.devices) { device in Text(device.isReady ? device.name : L10n.tr("device.notReady", device.name)).tag(device.id) }
                     }.disabled(model.isSubmitting)
+                    if model.supportsMemoryLimit {
+                        MemoryLimitPicker(selection: $increasedMemoryLimit)
+                            .disabled(!model.canInstall)
+                    }
                     Button {
-                        Task { await model.install(app, from: source) }
+                        Task { await model.install(app, from: source, increasedMemoryLimit: increasedMemoryLimit) }
                     } label: {
                         Label(model.currentDevice.map { L10n.tr("sources.installOn", $0.name) } ?? L10n.tr("sources.installLatest"), systemImage: "arrow.down.app.fill")
                     }.disabled(!model.canInstall || app.latestVersion == nil)
@@ -227,6 +232,26 @@ private struct SourceAppDetailView: View {
             } else { ContentUnavailableView(L10n.tr("sources.appRemoved"), systemImage: "app.dashed") }
         }
         .navigationTitle(L10n.tr("common.appDetails")).navigationBarTitleDisplayMode(.inline)
+        .onChange(of: model.selectedDeviceID) { increasedMemoryLimit = nil }
+        .onChange(of: model.supportsMemoryLimit) { increasedMemoryLimit = nil }
+    }
+}
+
+struct MemoryLimitPicker: View {
+    @Binding var selection: Bool?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(L10n.tr("memory.label")) {
+                Picker(L10n.tr("memory.label"), selection: $selection) {
+                    Text(L10n.tr("memory.keep")).tag(Bool?.none)
+                    Text(L10n.tr("memory.increase")).tag(Bool?.some(true))
+                    Text(L10n.tr("memory.default")).tag(Bool?.some(false))
+                }
+                .labelsHidden().pickerStyle(.menu)
+            }
+            Text(L10n.tr("memory.hint")).font(.caption).foregroundStyle(.secondary)
+        }
     }
 }
 

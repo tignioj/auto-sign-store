@@ -63,6 +63,10 @@ Mac 在签名前为标记为 `AutoSignStoreClient = true` 的 Store 写入 `Info
 2. 打开源，搜索或浏览应用，查看版本、大小、系统要求和更新说明。在应用详情核对目标设备，点击 **安装到〈设备名称〉**。
 3. 在“活动”查看检查源、下载、配置签名、安装及最终结果。成功后应用进入“我的应用”，以后可直接刷新签名。
 
+连接支持此功能的 Mac AutoSign 后，在源内应用详情或本地 IPA 上传确认页可选择 **内存上限 → 提高内存上限**。例如，S2Arm 提示缺少该权限时，选择原设备并覆盖安装一次即可申请。选择 **沿用上次设置** 时，新应用使用系统默认值，已有应用保留上次安装的选择。要关闭权限，选择 **系统默认** 后重新安装。普通续签不会修改此选项。
+
+Mac 会校验描述文件和主应用签名。Apple 未授权时安装会停止。只有部分设备支持[提高内存上限](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.increased-memory-limit)，可用内存仍由系统决定。
+
 Store 1.5.1 配合 Mac AutoSign 1.14.0，可在“活动”和“我的应用”查看 Mac 已下载的数据量。总大小已知时会同时显示百分比和进度条。下载结束后，任务会继续显示校验、签名和安装状态。
 
 源订阅与缓存保存在 Mac，与 Mac 的“应用源”共用。长按源可刷新或移除，左滑也可移除。源刷新失败保留原列表；手机离线显示上次同步内容。移除源不卸载应用，也不移除已安装应用的续签资料。
@@ -181,7 +185,9 @@ Mac 端监听 TCP `8091`，广播 Bonjour `_autosign._tcp`。所有接口要求 
 
 状态接口可选的 `capabilities` 数组包含 `sources` 和 `install` 时支持手机源管理和安装；旧 Mac 未声明时客户端提示更新，续签仍可用。安装任务带可选 `installRequest`，复用现有任务查询及逐项状态结构。通过应用源安装时，手机只提交源和应用选择，Mac 负责下载。
 
-`capabilities` 中的 `install-ipa` 表示支持从“文件”安装。`POST /v1/install/ipa` 使用 `Content-Type: application/octet-stream`、准确的 `Content-Length`、`X-Request-ID`（UUID）和 `X-Device-UDID`，可用 `X-IPA-Filename` 传入百分号编码的 UTF-8 文件名供显示。Mac 分段写入临时文件，收齐后持久化任务并返回 `202`。任务的 `uploadedIPA.sha256` 记录内容摘要；相同请求编号、设备和文件内容返回原任务。
+`capabilities` 中的 `install-ipa` 表示支持从“文件”安装。`POST /v1/install/ipa` 使用 `Content-Type: application/octet-stream`、准确的 `Content-Length`、`X-Request-ID`（UUID）和 `X-Device-UDID`，可用 `X-IPA-Filename` 传入百分号编码的 UTF-8 文件名供显示。Mac 分段写入临时文件，收齐后持久化任务并返回 `202`。任务的 `uploadedIPA.sha256` 记录内容摘要。请求编号、设备、文件内容和内存选项都相同时返回原任务。
+
+Mac 声明 `increased-memory-limit` 能力后，`POST /v1/install` 可传布尔字段 `increasedMemoryLimit`，`POST /v1/install/ipa` 可传请求头 `X-Increased-Memory-Limit`，取值为 `true` 或 `false`。省略时沿用上次成功安装的设置，新应用默认关闭。
 
 `capabilities` 中的 `updates` 表示支持版本更新；状态可选字段 `availableUpdates` 和 `sourceCheck` 提供更新列表、检查时间及失败源。更新任务带 `updateRequest`，与安装、续签请求编号不能混用，旧客户端忽略这些可选字段。
 

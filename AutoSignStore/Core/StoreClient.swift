@@ -98,7 +98,8 @@ public struct StoreClient: Sendable {
         try await send(path: "v1/install", body: StoreJSON.encoder().encode(request))
     }
 
-    public func installIPA(at url: URL, requestID: String, deviceUDID: String) async throws -> RefreshJob {
+    public func installIPA(at url: URL, requestID: String, deviceUDID: String,
+                           increasedMemoryLimit: Bool? = nil) async throws -> RefreshJob {
         guard url.isFileURL, url.pathExtension.lowercased() == "ipa" else {
             throw StoreClientError.invalidIPA(L10n.tr("ipa.invalidFile"))
         }
@@ -113,6 +114,9 @@ public struct StoreClient: Sendable {
         request.setValue(String(size), forHTTPHeaderField: "Content-Length")
         request.setValue(requestID, forHTTPHeaderField: "X-Request-ID")
         request.setValue(deviceUDID, forHTTPHeaderField: "X-Device-UDID")
+        if let increasedMemoryLimit {
+            request.setValue(String(increasedMemoryLimit), forHTTPHeaderField: "X-Increased-Memory-Limit")
+        }
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         request.setValue(url.lastPathComponent.addingPercentEncoding(withAllowedCharacters: allowed),
                          forHTTPHeaderField: "X-IPA-Filename")

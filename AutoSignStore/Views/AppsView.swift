@@ -295,6 +295,7 @@ private struct IPAInstallView: View {
     @State private var pickerTarget: IPAInstallTarget?
     @State private var file: URL?
     @State private var pickerError: String?
+    @State private var increasedMemoryLimit: Bool?
 
     var body: some View {
         StoreCard {
@@ -303,10 +304,13 @@ private struct IPAInstallView: View {
                     Label(file.lastPathComponent, systemImage: "doc").font(.headline)
                     Text(L10n.tr("ipa.confirm", model.serverName, device.name))
                         .font(.subheadline).foregroundStyle(.secondary)
+                    if model.supportsMemoryLimit {
+                        MemoryLimitPicker(selection: $increasedMemoryLimit).disabled(!model.canInstallIPA)
+                    }
                     HStack {
                         Button(L10n.tr("ipa.install")) {
                             self.file = nil
-                            Task { await model.installIPA(file, on: target) }
+                            Task { await model.installIPA(file, on: target, increasedMemoryLimit: increasedMemoryLimit) }
                         }.buttonStyle(.borderedProminent).disabled(!model.canInstallIPA)
                         Button(L10n.tr("common.cancel"), role: .cancel) { self.file = nil }
                     }
@@ -334,11 +338,13 @@ private struct IPAInstallView: View {
                 guard pickerTarget != nil, pickerTarget == model.ipaInstallTarget else {
                     pickerError = L10n.tr("ipa.targetChanged"); return
                 }
+                increasedMemoryLimit = nil
                 file = url
             } catch let error as CocoaError where error.code == .userCancelled {
                 return
             } catch { pickerError = L10n.tr("ipa.readError", error.localizedDescription) }
         }
+        .onChange(of: model.supportsMemoryLimit) { increasedMemoryLimit = nil }
         .onChange(of: model.ipaInstallTarget) { _, target in
             if file != nil && target != pickerTarget {
                 file = nil

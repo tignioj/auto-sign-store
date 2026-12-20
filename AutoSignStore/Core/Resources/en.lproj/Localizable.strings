@@ -206,3 +206,9 @@
 "updates.title" = "App Updates";
 "updates.toVersion" = "Update to v%@";
 "updates.update" = "Update";
+"memory.label" = "Memory limit";
+"memory.keep" = "Keep previous setting";
+"memory.increase" = "Increase memory limit";
+"memory.default" = "System default";
+"memory.hint" = "New apps use the system default. Higher limits are available on some devices. Refreshes keep the installed setting.";
+"memory.upgradeMac" = "Update AutoSign on your Mac before changing the memory limit.";

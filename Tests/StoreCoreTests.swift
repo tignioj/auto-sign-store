@@ -204,8 +204,10 @@ extension ClientContractTests {
         #expect(sources.first?.catalog.apps.first?.iconPNG == Data([1, 2, 3]))
     }
 
-    @Test func installContractPreservesRequestForRecoveryAndSendsOnlySourceSelection() async throws {
-        let input = StoreInstallRequest(requestID: UUID().uuidString, deviceUDID: "phone", sourceURL: "https://source.test/apps.json", bundleIdentifier: "com.example.demo")
+    @Test(arguments: [nil, true, false] as [Bool?])
+    func installContractPreservesSourceAndMemoryChoiceForRecovery(memory: Bool?) async throws {
+        let input = StoreInstallRequest(requestID: UUID().uuidString, deviceUDID: "phone", sourceURL: "https://source.test/apps.json",
+                                        bundleIdentifier: "com.example.demo", increasedMemoryLimit: memory)
         MockProtocol.handler = { request in
             #expect(request.httpMethod == "POST")
             #expect(request.url?.path == "/v1/install")
@@ -258,7 +260,8 @@ private func requestData(_ request: URLRequest) throws -> Data {
 }
 
 extension ClientContractTests {
-    @Test func uploadsSelectedIPAWithDeviceAndStableRequestID() async throws {
+    @Test(arguments: [nil, true, false] as [Bool?])
+    func uploadsSelectedIPAWithDeviceAndStableRequestID(memory: Bool?) async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -274,12 +277,13 @@ extension ClientContractTests {
             #expect(request.value(forHTTPHeaderField: "Content-Length") == String(package.count))
             #expect(request.value(forHTTPHeaderField: "X-Request-ID") == id)
             #expect(request.value(forHTTPHeaderField: "X-Device-UDID") == "ipad")
+            #expect(request.value(forHTTPHeaderField: "X-Increased-Memory-Limit") == memory.map { String($0) })
             #expect(request.value(forHTTPHeaderField: "X-IPA-Filename")?.removingPercentEncoding == file.lastPathComponent)
             let job = RefreshJob(id: UUID().uuidString, requestID: id, deviceUDID: "ipad", state: .queued,
                                  items: [], createdAt: Date(), updatedAt: Date(), uploadedIPA: StoreUploadedIPA(sha256: "digest"))
             return (202, try StoreJSON.encoder().encode(job))
         }
-        let job = try await client().installIPA(at: file, requestID: id, deviceUDID: "ipad")
+        let job = try await client().installIPA(at: file, requestID: id, deviceUDID: "ipad", increasedMemoryLimit: memory)
         #expect(job.requestID == id && job.uploadedIPA?.sha256 == "digest")
         #expect(job.statusTitle(locale: Locale(identifier: "en")) == L10n.string("task.queued.install", locale: Locale(identifier: "en")))
         #expect(try Data(contentsOf: file) == package)
