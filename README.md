@@ -28,6 +28,7 @@ Supports **English and Simplified Chinese**, following the system language by de
 | 安装时绑定本机并自动选择 | 1.4.1 | 1.11.0 |
 | 从“文件”选择并安装本地 IPA | 1.5.0 | 1.13.0 |
 | 查看应用源 IPA 下载进度条 | 1.5.1 | 1.14.0 |
+| 为单个应用提高内存上限 | 1.6.0 | 1.16.0 |
 
 ## 首次安装与连接
 
